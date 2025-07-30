@@ -145,3 +145,69 @@ const Component = () => {
 - Service types: `import { TodoV1TodoService } from "@labset/product-template-api-web-sdk"`
 - Model types: `import { TodoV1TodoModel } from "@labset/product-template-api-web-sdk"`
 - Connect utilities: `import { createConnectTransport, createClient } from "@connectrpc/connect-web"`
+
+## Frontend Architecture
+
+The frontend is built with React 19 and TypeScript, using Vite as the build tool and Mantine UI for components.
+
+### Directory Structure
+```
+frontend/
+├── src/
+│   ├── components/      # Reusable UI components
+│   │   ├── app-layout/  # Application shell and navigation
+│   │   └── ui/          # Shared UI components
+│   ├── pages/           # Route-level page components
+│   ├── context-providers/ # React Context providers
+│   └── utils/           # Helper functions and utilities
+```
+
+### Technology Stack
+- **Build Tool**: Vite v7 with React plugin
+- **UI Framework**: Mantine v8.2.1 with automatic dark mode support
+- **Routing**: React Router v7.7.0 with BrowserRouter
+- **Icons**: Tabler Icons React
+- **TypeScript**: v5.8.3 with strict mode enabled
+
+### State Management
+The app uses React Context API for state management:
+- `ConnectApiProvider` wraps the app and provides API clients
+- Components access API clients via `useConnectApi()` hook
+- Local component state managed with React hooks (useState, useEffect)
+
+### Component Patterns
+- **Functional Components**: All components use function syntax with TypeScript
+- **File Organization**: Each component in its own folder with index.tsx
+- **Barrel Exports**: Clean imports via index.ts files
+- **Naming Convention**: kebab-case folders, PascalCase component exports
+
+### API Integration Pattern
+```typescript
+// In a component
+const { todoClient } = useConnectApi();
+
+const handleSubmit = async () => {
+  try {
+    setLoading(true);
+    const response = await todoClient.createTodo({ title, description });
+    // Handle success
+  } catch (error) {
+    // Handle error
+  } finally {
+    setLoading(false);
+  }
+};
+```
+
+### Development Workflow
+1. Components import types from generated SDK (`@labset/product-template-api-web-sdk`)
+2. Use `useConnectApi()` hook to access type-safe API clients
+3. Handle loading and error states explicitly
+4. Forms use controlled components with local state
+
+### Key Architectural Decisions
+- **Schema-First**: All API types come from generated protobuf definitions
+- **Provider Pattern**: Cross-cutting concerns handled via React Context
+- **Type Safety**: Full TypeScript coverage with strict checking
+- **Simple Routing**: Flat route structure for easy navigation
+- **Error Boundaries**: User-friendly error handling throughout the app
