@@ -12,7 +12,8 @@
       "Bash(mkdir:*)",
       "Bash(npm run build:*)",
       "Bash(npm run lint)",
-      "Bash(find:*)"
+      "Bash(find:*)",
+      "Bash(ls:*)"
     ],
     "deny": []
   }
