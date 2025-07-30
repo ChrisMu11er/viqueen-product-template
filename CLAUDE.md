@@ -13,6 +13,32 @@ This project includes developer personas in `PERSONAS.md` that define specialize
 
 Example: "As a Frontend Engineer, help me create a new task list component"
 
+## Changelog Management
+
+When committing changes, always create a changelog entry:
+
+1. **Directory**: All changelog entries go in `_changelog/`
+2. **Naming**: Use format `XXX-task-headline.md` where XXX is a zero-padded counter (e.g., 001, 002, 003)
+3. **Content**: Include a summary of all changes made during the task
+4. **Process**: Before committing, check existing entries to determine the next counter
+
+### Changelog Entry Format
+```markdown
+# XXX: Task Headline
+
+## Summary
+Brief description of what was accomplished
+
+## Changes
+- List of specific changes made
+- File modifications or additions
+- Configuration updates
+
+## Impact
+- How these changes affect the project
+- Any breaking changes or considerations
+```
+
 ## Project Overview
 
 This is a full-stack application template using Buf for API schema management, Go with Connect RPC for the backend, and React with TypeScript for the frontend. The project demonstrates a complete todo application with proper API codegen, database integration, and monitoring.
