@@ -2,6 +2,17 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+## Developer Personas
+
+This project includes developer personas in `PERSONAS.md` that define specialized roles for different aspects of development. When asking for help, you can specify which persona should handle your request:
+
+- **Frontend Engineer**: React/TypeScript UI development only
+- **API Engineer**: Protocol Buffer API design and contracts
+- **Backend Engineer**: Go implementation of API handlers
+- **Full Stack Engineer**: End-to-end feature implementation
+
+Example: "As a Frontend Engineer, help me create a new task list component"
+
 ## Project Overview
 
 This is a full-stack application template using Buf for API schema management, Go with Connect RPC for the backend, and React with TypeScript for the frontend. The project demonstrates a complete todo application with proper API codegen, database integration, and monitoring.
