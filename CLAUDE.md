@@ -15,7 +15,13 @@ Example: "As a Frontend Engineer, help me create a new task list component"
 
 ## Changelog Management
 
-**CRITICAL**: When committing changes, ALWAYS create a changelog entry first:
+**CRITICAL**: Always follow this changelog workflow:
+
+### Session Startup
+**ALWAYS** start each new coding session by reading all changelog entries in `_changelog/` to understand recent project changes and context.
+
+### When Committing Changes
+**ALWAYS** create a changelog entry first:
 
 1. **Directory**: All changelog entries go in `_changelog/`
 2. **Naming**: Use format `XXX-task-headline.md` where XXX is a zero-padded counter (e.g., 001, 002, 003)
