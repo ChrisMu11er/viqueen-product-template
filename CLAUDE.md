@@ -123,6 +123,101 @@ npm run harness stop-stack
 
 The project uses PostgreSQL with GORM for ORM. Database connection is configured via environment variables in `backend/internal/config/config.go`. The database service runs in Docker via `npm run harness start-stack`.
 
+### Adding New Database Models and Repositories
+
+To add a new database model and repository, follow this pattern:
+
+1. **Define the Model** in `backend/internal/store/models.go`:
+```go
+type NewModel struct {
+    ID          uuid.UUID `gorm:"type:uuid;primaryKey"   json:"id"`
+    Name        string    `gorm:"type:varchar(255);not null" json:"name"`
+    Description string    `gorm:"type:text"              json:"description"`
+    CreatedAt   time.Time `gorm:"autoCreateTime"         json:"created_at"`
+    UpdatedAt   time.Time `gorm:"autoUpdateTime"         json:"updated_at"`
+}
+
+func (NewModel) TableName() string {
+    return "new_model"
+}
+```
+
+2. **Implement Repository** in the same file:
+```go
+type newModelRepository struct {
+    db *gorm.DB
+}
+
+func NewNewModelRepository(db *gorm.DB) Repository[NewModel] {
+    return &newModelRepository{db: db}
+}
+
+func (r *newModelRepository) Create(ctx context.Context, model *NewModel) error {
+    return r.db.WithContext(ctx).Create(model).Error
+}
+
+func (r *newModelRepository) Update(ctx context.Context, model *NewModel) error {
+    return r.db.WithContext(ctx).Save(model).Error
+}
+
+func (r *newModelRepository) Delete(ctx context.Context, id uuid.UUID) error {
+    return r.db.WithContext(ctx).Delete(&NewModel{}, "id = ?", id).Error
+}
+
+func (r *newModelRepository) GetByID(ctx context.Context, id uuid.UUID) (*NewModel, error) {
+    var model NewModel
+    err := r.db.WithContext(ctx).First(&model, "id = ?", id).Error
+    if err != nil {
+        return nil, err
+    }
+    return &model, nil
+}
+
+func (r *newModelRepository) List(ctx context.Context, opts ListOptions) ([]*NewModel, error) {
+    var models []*NewModel
+    err := r.db.WithContext(ctx).Limit(int(opts.Limit)).Offset(int(opts.Offset)).Find(&models).Error
+    return models, err
+}
+```
+
+3. **Add to Database Migration** in `backend/internal/store/init_store.go`:
+```go
+// Add to the AutoMigrate call
+err = db.AutoMigrate(&Todo{}, &NewModel{})
+```
+
+4. **Wire into Service** in `backend/cmd/server/main.go`:
+```go
+// Add repository initialization
+newModelRepo := store.NewNewModelRepository(db)
+
+// Pass to service constructor if needed
+// newModelService := apiNewModelV1.NewNewModelService(newModelRepo)
+```
+
+### Repository Interface
+
+All repositories implement the generic `Repository[T]` interface defined in `backend/internal/store/repository.go`:
+
+```go
+type Repository[T any] interface {
+    Create(ctx context.Context, entity *T) error
+    Update(ctx context.Context, entity *T) error
+    Delete(ctx context.Context, id uuid.UUID) error
+    GetByID(ctx context.Context, id uuid.UUID) (*T, error)
+    List(ctx context.Context, opts ListOptions) ([]*T, error)
+}
+```
+
+### Database Best Practices
+
+- **UUID Primary Keys**: Use `uuid.UUID` for all primary keys with GORM tag `gorm:"type:uuid;primaryKey"`
+- **Context Support**: Always use `WithContext(ctx)` for database operations
+- **Error Handling**: Return GORM errors directly; API layers handle error mapping
+- **Table Names**: Implement `TableName()` method for explicit table naming
+- **Auto Migration**: Add new models to the `AutoMigrate` call in `init_store.go`
+- **Repository Pattern**: Use the generic `Repository[T]` interface for consistent CRUD operations
+
 ## API Development Workflow
 
 1. Define services in `_schema/protos/`
@@ -176,6 +271,80 @@ const Component = () => {
     // Handle response
   };
 };
+```
+
+### Adding New Context Providers
+
+To introduce new context providers, follow this established pattern:
+
+1. **Create Provider Directory**: `frontend/src/context-providers/new-provider/`
+
+2. **Context Definition** (`new-provider-context.ts`):
+```typescript
+import { createContext } from "react";
+
+export interface NewProviderState {
+  // Define your state interface
+}
+
+export const NewProviderContext = createContext<NewProviderState | undefined>(
+  undefined,
+);
+```
+
+3. **Provider Component** (`new-provider-provider.tsx`):
+```typescript
+import type { PropsWithChildren } from "react";
+import { NewProviderContext } from "./new-provider-context.ts";
+
+export const NewProviderProvider = ({ children }: PropsWithChildren) => {
+  // Provider logic and state management
+  
+  return (
+    <NewProviderContext.Provider value={/* state */}>
+      {children}
+    </NewProviderContext.Provider>
+  );
+};
+```
+
+4. **Custom Hook** (`use-new-provider.ts`):
+```typescript
+import { useContext } from "react";
+import { NewProviderContext } from "./new-provider-context.ts";
+
+export const useNewProvider = () => {
+  const context = useContext(NewProviderContext);
+  if (!context) {
+    throw new Error("useNewProvider must be used within a NewProviderProvider");
+  }
+  return context;
+};
+```
+
+5. **Barrel Export** (`index.ts`):
+```typescript
+export * from "./new-provider-context";
+export * from "./use-new-provider";
+export * from "./new-provider-provider";
+```
+
+6. **Update Main Context Export** (`frontend/src/context-providers/index.ts`):
+```typescript
+export * from "./connect-api";
+export * from "./new-provider";
+```
+
+7. **Wire into App** (`frontend/src/App.tsx`):
+```typescript
+import { NewProviderProvider } from "./context-providers";
+
+// Nest providers as needed
+<ConnectApiProvider>
+  <NewProviderProvider>
+    {/* App content */}
+  </NewProviderProvider>
+</ConnectApiProvider>
 ```
 
 ### Import Paths
