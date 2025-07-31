@@ -21,6 +21,12 @@ npm ci
 npm run schema codegen
 ```
 
+- build the project
+
+```bash
+npm run build
+```
+
 - invite claude
 
 ```bash
@@ -29,15 +35,18 @@ npm run claude
 
 ### environment
 
+- start the monitoring stack
+  - open grafana at http://localhost:3000 and login with `admin`/`admin`
+  - open prometheus at http://localhost:9090
+
 ```bash
 npm run harness start-monitoring
 ```
 
-- open grafana at http://localhost:3000 and login with `admin`/`admin`
-- open prometheus at http://localhost:9090
+- start the local stack
 
 ```bash
-npm run harness start-stack
+npm run harness start
 ```
 
 ### backend
@@ -53,5 +62,5 @@ npm run backend start
 - run frontend server
 
 ```bash
-npm run frontend dev
+npm run frontend start
 ```

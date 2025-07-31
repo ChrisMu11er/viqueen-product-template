@@ -12,3 +12,6 @@ backend/server
 # dependencies and build outputs
 node_modules/
 dist/
+
+.idea/
+*.iml
