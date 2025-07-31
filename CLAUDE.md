@@ -15,12 +15,13 @@ Example: "As a Frontend Engineer, help me create a new task list component"
 
 ## Changelog Management
 
-When committing changes, always create a changelog entry:
+**CRITICAL**: When committing changes, ALWAYS create a changelog entry first:
 
 1. **Directory**: All changelog entries go in `_changelog/`
 2. **Naming**: Use format `XXX-task-headline.md` where XXX is a zero-padded counter (e.g., 001, 002, 003)
 3. **Content**: Include a summary of all changes made during the task
-4. **Process**: Before committing, check existing entries to determine the next counter
+4. **Process**: Before committing code changes, check existing entries to determine the next counter and create the changelog entry
+5. **Git Workflow**: Add both the changelog entry AND code changes to the same commit
 
 ### Changelog Entry Format
 ```markdown
